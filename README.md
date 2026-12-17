@@ -18,6 +18,7 @@ App de streaming multiplataforma com login por código e painel do revenda.
 | `app/` | App da TV (React, Vite). A compilação gera um único `index.html` |
 | `db/schema.sql` | Tabelas do banco |
 | `packages/` | Pacotes das TVs gerados por `npm run package -w app` |
+| `docs/` | Passo a passo de cada plataforma |
 | `DEPLOY.md` | Roteiro de instalação em uma VPS |
 
 ## Rodar no computador
@@ -58,6 +59,18 @@ No PowerShell, defina `$env:API_URL = "https://api.seudominio.com"` antes do com
 
 O pacote da LG é montado pelo `ares-package`, do webOS CLI. Com `ARES_PACKAGE` definido, o script usa a ferramenta desse caminho. Sem ela, ele baixa a ferramenta pelo `npx` na hora; esse segundo caminho não foi testado.
 
+## Guias por plataforma
+
+Cada guia traz o passo a passo para testar em uma TV e publicar na loja. Os passos foram conferidos na documentação oficial em 17/12/2026 e não foram executados em TVs reais.
+
+- [Samsung (Tizen)](docs/SAMSUNG.md): Tizen Studio, certificado, Modo Desenvolvedor, `.wgt` e loja.
+- [LG (webOS)](docs/LG.md): webOS CLI, Modo Desenvolvedor, `.ipk` e loja.
+- [VIDAA (Hisense)](docs/VIDAA.md): cadastro de parceiro, que é só por convite.
+- [Android](docs/ANDROID.md): celular, Android TV, Google TV e Fire TV.
+- [iOS](docs/IOS.md)
+- [Roku](docs/ROKU.md): exige um app à parte em BrightScript.
+- [Outras TVs](docs/OUTRAS-TVS.md): qual sistema cada marca usa.
+
 ## Configuração
 
 Todas as variáveis estão comentadas em `.env.example`. As que mais importam:
@@ -78,7 +91,7 @@ Todas as variáveis estão comentadas em `.env.example`. As que mais importam:
 ## Próximos passos
 
 - Testar em TVs reais e ajustar o que aparecer.
-- Samsung: gerar o `.wgt` no Tizen Studio e testar em uma TV.
-- Vidaa: depende do cadastro de parceiro e do guia oficial da Hisense. O app web é o mesmo.
-- Gerar os apps Android e iOS (Capacitor).
-- Roku, em BrightScript, à parte.
+- Samsung: seguir `docs/SAMSUNG.md` e gerar o `.wgt`.
+- Android e iOS: gerar os apps com Capacitor.
+- Roku: escrever o app em BrightScript.
+- Vidaa: depende do cadastro de parceiro.

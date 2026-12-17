@@ -6,3 +6,10 @@ dist-package/
 !.env.example
 *.log
 .DS_Store
+
+# Arquivos que o Tizen Studio cria ao abrir packages/tizen
+packages/tizen/.project
+packages/tizen/.tizen
+packages/tizen/.settings/
+packages/tizen/.buildResult/
+packages/tizen/bin/

@@ -9,6 +9,8 @@ export const ICON_SIZES = [80, 117, 130, 400, 512];
 
 const GREEN = [34, 197, 94];
 const DARK = [5, 46, 22];
+const BACKGROUND = [11, 15, 26]; // #0b0f1a, o mesmo iconColor do appinfo.json
+const SPLASH = { width: 1920, height: 1080 }; // exigido pela LG para enviar o app à loja
 const SAMPLES = 3; // amostras por lado: suaviza as bordas
 
 const CRC_TABLE = (() => {
@@ -110,6 +112,53 @@ function render(size) {
   return encodePng(size, size, data);
 }
 
+// Imagem retangular com o ícone no centro. Sem cor de fundo, o resto fica transparente.
+function renderCanvas(width, height, background, tileFraction) {
+  const data = Buffer.alloc(width * height * 4);
+  const side = Math.round(Math.min(width, height) * tileFraction);
+  const left = (width - side) / 2;
+  const top = (height - side) / 2;
+  const x0 = Math.floor(left);
+  const x1 = Math.ceil(left + side);
+  const y0 = Math.floor(top);
+  const y1 = Math.ceil(top + side);
+  for (let y = 0; y < height; y++) {
+    const inRows = y >= y0 && y <= y1;
+    for (let x = 0; x < width; x++) {
+      const i = (y * width + x) * 4;
+      if (background) {
+        data[i] = background[0];
+        data[i + 1] = background[1];
+        data[i + 2] = background[2];
+        data[i + 3] = 255;
+      }
+      if (!inRows || x < x0 || x > x1) continue;
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      let covered = 0;
+      for (let sy = 0; sy < SAMPLES; sy++) {
+        for (let sx = 0; sx < SAMPLES; sx++) {
+          const px = (x + (sx + 0.5) / SAMPLES - left) / side;
+          const py = (y + (sy + 0.5) / SAMPLES - top) / side;
+          if (!inTile(px, py)) continue;
+          const color = inPlay(px, py) ? DARK : GREEN;
+          r += color[0];
+          g += color[1];
+          b += color[2];
+          covered++;
+        }
+      }
+      if (!covered) continue;
+      data[i] = Math.round(r / covered);
+      data[i + 1] = Math.round(g / covered);
+      data[i + 2] = Math.round(b / covered);
+      data[i + 3] = Math.round((255 * covered) / (SAMPLES * SAMPLES));
+    }
+  }
+  return encodePng(width, height, data);
+}
+
 export function generateIcons(outDir) {
   fs.mkdirSync(outDir, { recursive: true });
   for (const size of ICON_SIZES) {
@@ -117,6 +166,17 @@ export function generateIcons(outDir) {
     fs.writeFileSync(file, render(size));
     console.log(`ícone: ${file}`);
   }
+  // Tela de abertura da LG: fundo escuro com o ícone no centro.
+  const splash = path.join(outDir, 'splash.png');
+  fs.writeFileSync(splash, renderCanvas(SPLASH.width, SPLASH.height, BACKGROUND, 0.3));
+  console.log(`tela de abertura: ${splash}`);
+  // Imagens pedidas pela loja da Samsung, com fundo transparente.
+  const sellerLogo = path.join(outDir, 'logo-1920x1080.png');
+  fs.writeFileSync(sellerLogo, renderCanvas(SPLASH.width, SPLASH.height, null, 0.3));
+  console.log(`logo da loja: ${sellerLogo}`);
+  const sellerIcon = path.join(outDir, 'icon-512x423.png');
+  fs.writeFileSync(sellerIcon, renderCanvas(512, 423, null, 0.7));
+  console.log(`ícone da loja: ${sellerIcon}`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

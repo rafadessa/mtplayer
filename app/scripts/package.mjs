@@ -86,6 +86,7 @@ fs.writeFileSync(path.join(webosDir, 'appinfo.json'), `${JSON.stringify(appinfo,
 fs.copyFileSync(built, path.join(webosDir, 'index.html'));
 fs.copyFileSync(icon(80), path.join(webosDir, 'icon.png'));
 fs.copyFileSync(icon(130), path.join(webosDir, 'largeIcon.png'));
+fs.copyFileSync(path.join(iconDir, 'splash.png'), path.join(webosDir, 'splash.png'));
 
 fs.mkdirSync(outDir, { recursive: true });
 for (const name of fs.readdirSync(outDir)) {

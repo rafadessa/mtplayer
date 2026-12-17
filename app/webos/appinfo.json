@@ -1,0 +1,14 @@
+{
+  "id": "com.sergiotv.app",
+  "version": "0.1.0",
+  "vendor": "SergioTV",
+  "type": "web",
+  "main": "index.html",
+  "title": "SergioTV",
+  "appDescription": "Streaming com login por código",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "iconColor": "#0b0f1a",
+  "disableBackHistoryAPI": true,
+  "requiredACG": []
+}

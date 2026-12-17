@@ -1,0 +1,22 @@
+{
+  "name": "sergiotv",
+  "version": "0.1.0",
+  "private": true,
+  "description": "App de streaming multiplataforma com login por código e painel do revenda.",
+  "workspaces": [
+    "server",
+    "panel",
+    "app"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev -w server",
+    "dev:panel": "npm run dev -w panel",
+    "dev:app": "npm run dev -w app",
+    "build": "npm run build -w panel && npm run build -w app",
+    "start": "npm run start -w server",
+    "test": "npm run test -w server"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

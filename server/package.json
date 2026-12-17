@@ -1,0 +1,22 @@
+{
+  "name": "sergiotv-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test test/smoke.test.js",
+    "test:browser": "node test/browser.e2e.mjs"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.16.0"
+  },
+  "devDependencies": {
+    "pg-mem": "^3.0.5"
+  }
+}

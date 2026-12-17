@@ -36,7 +36,7 @@ export default function Login({ onSuccess }: Props) {
   return (
     <div className="screen center">
       <form className="card" onSubmit={submit}>
-        <h1>SergioTV</h1>
+        <h1>MTPLAYER</h1>
         <p className="muted">Entre com o código e a senha que você recebeu.</p>
         <label className="field">
           <span>Código</span>

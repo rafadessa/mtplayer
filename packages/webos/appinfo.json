@@ -1,10 +1,10 @@
 {
-  "id": "com.sergiotv.app",
+  "id": "com.mtplayer.app",
   "version": "0.1.0",
-  "vendor": "SergioTV",
+  "vendor": "MTPLAYER",
   "type": "web",
   "main": "index.html",
-  "title": "SergioTV",
+  "title": "MTPLAYER",
   "appDescription": "Streaming com login por código",
   "icon": "icon.png",
   "largeIcon": "largeIcon.png",

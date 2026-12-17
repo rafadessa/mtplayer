@@ -1,4 +1,4 @@
-# Instalar o SergioTV na VPS
+# Instalar o MTPLAYER na VPS
 
 > **Este roteiro ainda não foi executado em uma VPS de verdade.** Ele foi escrito para Ubuntu 22.04/24.04 e Debian 12, com os comandos habituais de cada ferramenta. Se algum comando falhar na sua máquina, me mande a mensagem de erro.
 >
@@ -32,8 +32,8 @@ Gere uma senha com `openssl rand -hex 24` e cole no lugar de `TROQUE_ESTA_SENHA`
 
 ```bash
 sudo apt install -y postgresql
-sudo -u postgres psql -c "CREATE USER sergiotv WITH PASSWORD 'TROQUE_ESTA_SENHA';"
-sudo -u postgres psql -c "CREATE DATABASE sergiotv OWNER sergiotv;"
+sudo -u postgres psql -c "CREATE USER mtplayer WITH PASSWORD 'TROQUE_ESTA_SENHA';"
+sudo -u postgres psql -c "CREATE DATABASE mtplayer OWNER mtplayer;"
 ```
 
 O comando com a senha fica no histórico do shell. Se a VPS for compartilhada com outras pessoas, apague a linha do histórico depois.
@@ -41,20 +41,20 @@ O comando com a senha fica no histórico do shell. Se a VPS for compartilhada co
 ## 4. Código
 
 ```bash
-sudo mkdir -p /opt/sergiotv
-sudo chown "$USER:$USER" /opt/sergiotv
-git clone URL_DO_REPOSITORIO /opt/sergiotv
-cd /opt/sergiotv
+sudo mkdir -p /opt/mtplayer
+sudo chown "$USER:$USER" /opt/mtplayer
+git clone https://github.com/rafadessa/mtplayer /opt/mtplayer
+cd /opt/mtplayer
 npm ci
 npm run build
 ```
 
-Troque `URL_DO_REPOSITORIO` pelo endereço do repositório no GitHub. O `npm run build` gera o painel (`panel/dist`) e o app (`app/dist`), que o servidor publica em `/painel/` e `/app/`.
+Se o repositório for privado, a VPS precisa de acesso a ele: cadastre uma chave SSH da VPS como chave de implantação (deploy key) no GitHub e clone com `git@github.com:rafadessa/mtplayer`. O `npm run build` gera o painel (`panel/dist`) e o app (`app/dist`), que o servidor publica em `/painel/` e `/app/`.
 
 ## 5. Configuração
 
 ```bash
-cd /opt/sergiotv
+cd /opt/mtplayer
 cp .env.example .env
 openssl rand -hex 32   # saída para JWT_SECRET
 openssl rand -hex 32   # saída para APP_ENCRYPTION_KEY
@@ -64,7 +64,7 @@ nano .env
 Preencha o `.env`:
 
 ```
-DATABASE_URL=postgresql://sergiotv:TROQUE_ESTA_SENHA@127.0.0.1:5432/sergiotv
+DATABASE_URL=postgresql://mtplayer:TROQUE_ESTA_SENHA@127.0.0.1:5432/mtplayer
 PORT=4000
 PUBLIC_URL=https://api.seudominio.com
 JWT_SECRET=<primeira saída>
@@ -85,22 +85,22 @@ CREDIT_PRICE_CENTS=500
 ## 6. Serviço
 
 ```bash
-sudo useradd --system --no-create-home --shell /usr/sbin/nologin sergiotv
-sudo chown -R sergiotv:sergiotv /opt/sergiotv
-sudo chmod 600 /opt/sergiotv/.env
+sudo useradd --system --no-create-home --shell /usr/sbin/nologin mtplayer
+sudo chown -R mtplayer:mtplayer /opt/mtplayer
+sudo chmod 600 /opt/mtplayer/.env
 
-sudo tee /etc/systemd/system/sergiotv.service >/dev/null <<EOF
+sudo tee /etc/systemd/system/mtplayer.service >/dev/null <<EOF
 [Unit]
-Description=SergioTV
+Description=MTPLAYER
 After=network.target postgresql.service
 Wants=postgresql.service
 
 [Service]
 Type=simple
-User=sergiotv
-WorkingDirectory=/opt/sergiotv
+User=mtplayer
+WorkingDirectory=/opt/mtplayer
 Environment=NODE_ENV=production
-ExecStart=$(command -v node) /opt/sergiotv/server/src/index.js
+ExecStart=$(command -v node) /opt/mtplayer/server/src/index.js
 Restart=always
 RestartSec=5
 NoNewPrivileges=true
@@ -111,8 +111,8 @@ WantedBy=multi-user.target
 EOF
 
 sudo systemctl daemon-reload
-sudo systemctl enable --now sergiotv
-sudo systemctl status sergiotv
+sudo systemctl enable --now mtplayer
+sudo systemctl status mtplayer
 curl http://127.0.0.1:4000/api/health
 ```
 
@@ -165,52 +165,52 @@ No painel do Mercado Pago, em Webhooks, cadastre:
 Copie a assinatura secreta para `MERCADO_PAGO_WEBHOOK_SECRET` e o token de acesso para `MERCADO_PAGO_ACCESS_TOKEN` no `.env`. Depois reinicie:
 
 ```bash
-sudo systemctl restart sergiotv
+sudo systemctl restart mtplayer
 ```
 
 ## 11. Backup
 
 ```bash
-sudo mkdir -p /var/backups/sergiotv
-sudo chmod 700 /var/backups/sergiotv
-sudo tee /usr/local/bin/sergiotv-backup.sh >/dev/null <<'EOF'
+sudo mkdir -p /var/backups/mtplayer
+sudo chmod 700 /var/backups/mtplayer
+sudo tee /usr/local/bin/mtplayer-backup.sh >/dev/null <<'EOF'
 #!/bin/sh
 set -e
-DEST=/var/backups/sergiotv
+DEST=/var/backups/mtplayer
 STAMP=$(date +%F)
-sudo -u postgres pg_dump -Fc sergiotv > "$DEST/banco-$STAMP.dump"
-cp /opt/sergiotv/.env "$DEST/env-$STAMP"
+sudo -u postgres pg_dump -Fc mtplayer > "$DEST/banco-$STAMP.dump"
+cp /opt/mtplayer/.env "$DEST/env-$STAMP"
 find "$DEST" -type f -mtime +30 -delete
 EOF
-sudo chmod +x /usr/local/bin/sergiotv-backup.sh
-sudo /usr/local/bin/sergiotv-backup.sh
+sudo chmod +x /usr/local/bin/mtplayer-backup.sh
+sudo /usr/local/bin/mtplayer-backup.sh
 sudo crontab -e
 ```
 
 No crontab, acrescente a linha abaixo para rodar todo dia às 3h30:
 
 ```
-30 3 * * * /usr/local/bin/sergiotv-backup.sh
+30 3 * * * /usr/local/bin/mtplayer-backup.sh
 ```
 
-- A cópia do `.env` guarda a `APP_ENCRYPTION_KEY`. A pasta `/var/backups/sergiotv` só pode ser lida pelo root, mas fica na mesma VPS: copie os arquivos para outro lugar (outro servidor, armazenamento de objetos ou seu computador).
+- A cópia do `.env` guarda a `APP_ENCRYPTION_KEY`. A pasta `/var/backups/mtplayer` só pode ser lida pelo root, mas fica na mesma VPS: copie os arquivos para outro lugar (outro servidor, armazenamento de objetos ou seu computador).
 - Para testar a restauração:
 
 ```bash
-sudo -u postgres createdb sergiotv_teste
-sudo -u postgres pg_restore -d sergiotv_teste /var/backups/sergiotv/banco-AAAA-MM-DD.dump
-sudo -u postgres dropdb sergiotv_teste
+sudo -u postgres createdb mtplayer_teste
+sudo -u postgres pg_restore -d mtplayer_teste /var/backups/mtplayer/banco-AAAA-MM-DD.dump
+sudo -u postgres dropdb mtplayer_teste
 ```
 
 ## 12. Atualizar
 
 ```bash
-cd /opt/sergiotv
+cd /opt/mtplayer
 git pull
 npm ci
 npm run build
-sudo systemctl restart sergiotv
-sudo systemctl status sergiotv
+sudo systemctl restart mtplayer
+sudo systemctl status mtplayer
 ```
 
 Os pacotes das TVs não mudam com isso. Eles só precisam ser refeitos se o endereço da API mudar.
@@ -218,7 +218,7 @@ Os pacotes das TVs não mudam com isso. Eles só precisam ser refeitos se o ende
 ## 13. Se algo der errado
 
 ```bash
-sudo journalctl -u sergiotv -n 100 --no-pager   # mensagens do servidor
+sudo journalctl -u mtplayer -n 100 --no-pager   # mensagens do servidor
 sudo systemctl status postgresql
 curl http://127.0.0.1:4000/api/health            # o servidor responde?
 sudo caddy validate --config /etc/caddy/Caddyfile

@@ -90,7 +90,7 @@ export function safeGet(rawUrl, { timeoutMs = 15000, maxBytes = 25 * 1024 * 1024
       {
         method: 'GET',
         lookup: safeLookup,
-        headers: { Accept: 'application/json', 'User-Agent': 'SergioTV/1.0' },
+        headers: { Accept: 'application/json', 'User-Agent': 'MTPLAYER/1.0' },
         timeout: timeoutMs,
       },
       (res) => {

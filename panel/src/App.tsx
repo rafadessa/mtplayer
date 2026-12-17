@@ -62,7 +62,7 @@ export default function App() {
     <div className="min-h-screen">
       <header className="border-b border-slate-800 bg-slate-900">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-3">
-          <span className="text-lg font-bold">SergioTV</span>
+          <span className="text-lg font-bold">MTPLAYER</span>
           <span className="text-sm text-slate-400">{reseller.name}</span>
           <span className="ml-auto rounded-full bg-emerald-500/10 px-3 py-1 text-sm text-emerald-300">
             {reseller.credits} usuário(s) · {formatBRL(priceCents)} cada

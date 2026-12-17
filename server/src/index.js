@@ -90,7 +90,7 @@ export async function start() {
 
   const app = createApp();
   app.listen(config.port, () => {
-    console.log(`🚀 SergioTV rodando na porta ${config.port}`);
+    console.log(`🚀 MTPLAYER rodando na porta ${config.port}`);
     const payments = config.mercadoPagoToken
       ? 'Mercado Pago (Pix automático)'
       : config.manualPixKey

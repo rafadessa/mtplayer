@@ -20,7 +20,7 @@ export default function Home({ profile, onOpen, onLogout }: Props) {
   return (
     <div className="screen">
       <div className="topbar">
-        <h1>SergioTV</h1>
+        <h1>MTPLAYER</h1>
         <span className="spacer" />
         <span className="muted">{profile.label || profile.code}</span>
         <button className="btn" onClick={onLogout}>

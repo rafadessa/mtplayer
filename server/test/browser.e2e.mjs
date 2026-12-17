@@ -221,6 +221,16 @@ if (!chromePath) throw new Error('Chrome ou Edge não encontrado.');
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// Espera por uma condição do lado do Node (por exemplo, um pedido que chegou ao servidor falso).
+async function waitUntil(predicate, label, timeout = 15000) {
+  const start = Date.now();
+  while (Date.now() - start < timeout) {
+    if (predicate()) return;
+    await sleep(100);
+  }
+  throw new Error(`Tempo esgotado esperando: ${label}`);
+}
+
 let profileDir = null;
 let chrome = null;
 let cdp = null;
@@ -500,7 +510,7 @@ try {
     await waitFor(`${top('.player video')}`, 'player');
     await waitFor(`${top('.overlay h2')}.textContent === 'Canal 75'`, 'título no player');
     await waitFor(`${top('.player video')}.currentSrc.indexOf('blob:') === 0`, 'hls.js anexado');
-    assert.ok(requested.includes('/live/srvuser/srvpass/84.m3u8'), 'o app pediu o canal certo ao servidor');
+    await waitUntil(() => requested.includes('/live/srvuser/srvpass/84.m3u8'), 'o app pedir o canal 75 ao servidor');
     await shot('05-player-ao-vivo');
     // O fluxo falso não tem segmentos: o app tem de avisar, e não ficar tentando para sempre.
     await waitFor(`${top('.player-error')}`, 'mensagem de erro do player', 30000);

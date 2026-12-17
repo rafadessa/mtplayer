@@ -1,6 +1,6 @@
-# SergioTV
+# MTPLAYER
 
-App de streaming multiplataforma com login por código e painel do revenda. O nome é provisório.
+App de streaming multiplataforma com login por código e painel do revenda.
 
 ## Como funciona
 
@@ -51,7 +51,7 @@ API_URL=https://api.seudominio.com npm run package -w app
 
 No PowerShell, defina `$env:API_URL = "https://api.seudominio.com"` antes do comando.
 
-- `packages/com.sergiotv.app_0.1.0_all.ipk`: pacote da LG (webOS), sem assinatura. Serve para instalar com o Modo Desenvolvedor ligado; para a loja da LG, o envio é pelo LG Seller Lounge.
+- `packages/com.mtplayer.app_0.1.0_all.ipk`: pacote da LG (webOS), sem assinatura. Serve para instalar com o Modo Desenvolvedor ligado; para a loja da LG, o envio é pelo LG Seller Lounge.
 - `packages/webos/`: o app da LG sem empacotar.
 - `packages/tizen/`: projeto da Samsung, para abrir no Tizen Studio. O `.wgt` e a assinatura saem de lá, com o seu certificado.
 - `packages/LEIA-ME.md`: instruções de cada pacote.

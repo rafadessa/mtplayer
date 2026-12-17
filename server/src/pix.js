@@ -109,7 +109,7 @@ export async function createPurchase({ reseller, quantity }) {
       idempotencyKey: id,
       body: {
         transaction_amount: amountCents / 100,
-        description: `SergioTV - ${quantity} usuario(s)`,
+        description: `MTPLAYER - ${quantity} usuario(s)`,
         payment_method_id: 'pix',
         payer: { email: reseller.email },
         external_reference: id,
